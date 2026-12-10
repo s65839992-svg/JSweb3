@@ -4,9 +4,9 @@
 
 ## 中文
 
-- [首页](https://jsweb3.dev/): APP、网站、企业官网、小程序和 Web3 DApp 定制开发，面向中国市场及全球用户。
+- [首页](https://jsweb3.dev/): JSweb3 为中国市场及全球团队提供 APP、网站、企业官网、微信小程序与 Web3 DApp 定制开发。按业务需求规划前端、后端、钱包连接和 API 集成，兼顾多语言内容、移动端体验与既有系统。查看典型技术架构、分阶段开发流程和上线交付方式，了解如何从想法走到可维护的产品。
 - [产品与业务](https://jsweb3.dev/services/): 了解 JSweb3 的 APP、网站、企业官网、小程序、Web3 DApp 和系统集成开发服务。
-- [联系我们](https://jsweb3.dev/contact/): 联系 JSweb3，提交 APP、官网、小程序或 Web3 DApp 项目需求，或通过 Telegram、微信、QQ 和 WhatsApp 找到我们。
+- [联系我们](https://jsweb3.dev/contact/): 联系 JSweb3 咨询 APP、企业官网、微信小程序或 Web3 DApp 定制开发。了解提交需求后的沟通流程、技术评估所需资料与回复安排。可分享目标用户、核心功能、参考原型、现有接口和预计上线时间，通过项目表单或即时沟通渠道跟进，并与我们确认项目范围、验收标准和下一次沟通时间。
 
 ## English
 
