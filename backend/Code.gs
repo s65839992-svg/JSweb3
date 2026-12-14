@@ -1,5 +1,5 @@
 function doPost(event) {
-  const result = ok => ContentService.createTextOutput(JSON.stringify({ok}))
+  const result = ok => ContentService.createTextOutput(JSON.stringify({ok,contactVersion:1}))
     .setMimeType(ContentService.MimeType.JSON);
   const lock = LockService.getScriptLock();
   try {
@@ -10,11 +10,17 @@ function doPost(event) {
     lock.waitLock(10000);
     const book = SpreadsheetApp.openById(properties.getProperty('SPREADSHEET_ID'));
     const sheet = book.getSheetByName('Briefs') || book.insertSheet('Briefs');
-    if (!sheet.getLastRow()) sheet.appendRow(['Request ID','Received at','Name','Mobile','Project description','Language','Service','Email sent']);
+    if (!sheet.getLastRow()) sheet.appendRow(['Request ID','Received at','Name','Mobile','Project description','Language','Service','Email sent','Telegram','Email']);
+    else {
+      const contactHeaders = sheet.getRange(1,9,1,2);
+      const [telegramHeader,emailHeader] = contactHeaders.getValues()[0];
+      if ((telegramHeader && telegramHeader !== 'Telegram') || (emailHeader && emailHeader !== 'Email')) return result(false);
+      if (!telegramHeader || !emailHeader) contactHeaders.setValues([['Telegram','Email']]);
+    }
     let row = sheet.getRange('A:A').createTextFinder(body.requestId).matchEntireCell(true).findNext()?.getRow();
     if (!row) {
-      const literal = value => "'" + String(value);
-      sheet.appendRow([body.requestId,new Date(),literal(body.name),literal(body.phone),literal(body.description),body.lang,body.service,'']);
+      const literal = value => "'" + String(value || '');
+      sheet.appendRow([body.requestId,new Date(),literal(body.name),literal(body.phone),literal(body.description),body.lang,body.service,'',literal(body.telegram),literal(body.email)]);
       SpreadsheetApp.flush();
       row = sheet.getLastRow();
     }

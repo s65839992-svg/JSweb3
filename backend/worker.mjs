@@ -1,4 +1,4 @@
-import { normalizePhone } from '../site/assets/phone.mjs';
+import { validateBriefContact } from '../site/assets/brief-contact.mjs';
 
 const origins = new Set(['https://jsweb3.dev','https://www.jsweb3.dev']);
 const services = new Set(['app','web','corporate','mini-program','dapp','integration']);
@@ -39,14 +39,17 @@ export default {
     if (!fields || typeof fields !== 'object') return respond(400);
     const name = typeof fields.name === 'string' ? fields.name.trim() : '';
     const description = typeof fields.description === 'string' ? fields.description.trim() : '';
-    const phone = typeof fields.phone === 'string' && normalizePhone(fields.phone,fields.region);
-    if (fields.website || fields.consent!=='on' || !uuid.test(fields.requestId) || !name || name.length>80 || !phone || description.length<8 || description.length>2000) return respond(400);
+    const { error, phone, telegram, email } = validateBriefContact(fields);
+    if (fields.website || fields.consent!=='on' || !uuid.test(fields.requestId) || !name || name.length>80 || error || description.length<8 || description.length>2000) return respond(400);
     try {
       const response = await fetch(env.APPS_SCRIPT_URL,{
         method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(20000),
-        body:JSON.stringify({token:env.INTAKE_SECRET,requestId:fields.requestId,name,phone,description,lang:fields.lang==='en'?'en':'zh-CN',service:services.has(fields.service)?fields.service:''}),
+        body:JSON.stringify({token:env.INTAKE_SECRET,requestId:fields.requestId,name,phone,telegram,email,description,lang:fields.lang==='en'?'en':'zh-CN',service:services.has(fields.service)?fields.service:''}),
       });
-      if (response.ok && (await response.json()).ok) return respond(200,true);
+      if (response.ok) {
+        const result = await response.json();
+        if (result.ok && ((!telegram && !email) || result.contactVersion === 1)) return respond(200,true);
+      }
     } catch { /* The visitor can retry with the same request ID. */ }
     return respond(502);
   },

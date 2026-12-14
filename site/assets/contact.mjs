@@ -1,4 +1,4 @@
-import { normalizePhone } from './phone.mjs';
+import { validateBriefContact } from './brief-contact.mjs';
 
 const form = document.querySelector('#brief-form');
 const messages = JSON.parse(document.querySelector('#messages').textContent);
@@ -33,9 +33,12 @@ form.addEventListener('submit', async event => {
   if (submit.disabled) return;
   const name = form.elements.namedItem('name');
   const description = form.elements.namedItem('description');
+  const fields = Object.fromEntries(new FormData(form));
+  const { error } = validateBriefContact(fields);
+  const contactField = { badTelegram: form.elements.telegram, badEmail: form.elements.email };
   const invalid = [
     [name, !name.value.trim() || name.value.length > 80, messages.badName],
-    [phone, !normalizePhone(phone.value, region.value), messages.badPhone],
+    [contactField[error] || phone, error, messages[error]],
     [description, description.value.trim().length < 8 || description.value.length > 2000, messages.badDescription],
     [form.elements.consent, !form.elements.consent.checked, messages.badConsent],
   ].find(([,hasError]) => hasError);
@@ -45,8 +48,7 @@ form.addEventListener('submit', async event => {
     field.focus();
     return;
   }
-  const fields = new FormData(form);
-  const payload = { ...Object.fromEntries(fields), lang:document.documentElement.lang, service };
+  const payload = { ...fields, lang:document.documentElement.lang, service };
   const json = JSON.stringify(payload);
   submit.disabled = true;
   submit.textContent = messages.sending;
