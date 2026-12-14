@@ -10,7 +10,7 @@ function doPost(event) {
     lock.waitLock(10000);
     const book = SpreadsheetApp.openById(properties.getProperty('SPREADSHEET_ID'));
     const sheet = book.getSheetByName('Briefs') || book.insertSheet('Briefs');
-    if (!sheet.getLastRow()) sheet.appendRow(['Request ID','Received at','Name','Mobile','Project description','Language','Service','Email sent','Telegram','Email']);
+    if (!sheet.getLastRow()) sheet.appendRow(['Request ID','Received at','Name','Mobile','Project description','Language','Service','Email sent','Telegram','Email','跟进状态']);
     else {
       const contactHeaders = sheet.getRange(1,9,1,2);
       const [telegramHeader,emailHeader] = contactHeaders.getValues()[0];
@@ -20,7 +20,7 @@ function doPost(event) {
     let row = sheet.getRange('A:A').createTextFinder(body.requestId).matchEntireCell(true).findNext()?.getRow();
     if (!row) {
       const literal = value => "'" + String(value || '');
-      sheet.appendRow([body.requestId,new Date(),literal(body.name),literal(body.phone),literal(body.description),body.lang,body.service,'',literal(body.telegram),literal(body.email)]);
+      sheet.appendRow([body.requestId,new Date(),literal(body.name),literal(body.phone),literal(body.description),body.lang,body.service,'',literal(body.telegram),literal(body.email),'待跟进']);
       SpreadsheetApp.flush();
       row = sheet.getLastRow();
     }
